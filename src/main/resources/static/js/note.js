@@ -19,10 +19,21 @@ document.addEventListener('DOMContentLoaded', () => {
 function foldQuestions(note) {
     note.querySelectorAll(':scope > blockquote').forEach(quote => {
         const [first, ...answer] = quote.children;
-        const question = first?.textContent.trim() ?? '';
-        if (!/^Q\.\s/.test(question)) {
+        if (!/^Q\.\s/.test(first?.textContent.trim() ?? '')) {
             return;
         }
+        // 질문 바로 아랫줄의 답은 같은 문단으로 묶여 온다. 굵은 글씨가 질문의 끝이다
+        const bold = first.firstElementChild;
+        if (bold?.tagName === 'STRONG' && /^Q\.\s+\S/.test(bold.textContent)) {
+            const rest = document.createElement('p');
+            while (bold.nextSibling) {
+                rest.append(bold.nextSibling);
+            }
+            if (rest.textContent.trim()) {
+                answer.unshift(rest);
+            }
+        }
+        const question = first.textContent.trim();
 
         const box = document.createElement('details');
         const summary = document.createElement('summary');
