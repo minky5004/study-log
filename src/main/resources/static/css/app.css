@@ -54,6 +54,11 @@
     box-sizing: border-box;
 }
 
+/* 절 주소로 이동했을 때 제목이 고정된 상단 띠 밑에 깔리지 않게 */
+html {
+    scroll-padding-top: calc(var(--top) + 24px);
+}
+
 /*
  * 세로 flex 는 푸터를 바닥에 붙이기 위한 것이다. 그냥 흐름에 두면 로그인·오류 화면처럼 짧은
  * 화면에서 본문 바로 밑에 뜨고 그 아래가 통째로 빈다.
@@ -789,6 +794,126 @@ a.session-tag:hover {
 
 /* ── 상세 · 노트 ─────────────────────────────────── */
 
+.container-note {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) 200px;
+    justify-content: center;
+    column-gap: 3rem;
+    max-width: none;
+}
+
+.container-note > * {
+    grid-column: 1;
+}
+
+.entry-crumb {
+    margin: 0 0 0.4rem;
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.container-note > .toc {
+    position: sticky;
+    top: calc(var(--top) + 2.5rem);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    max-height: calc(100vh - var(--top) - 4rem);
+    overflow: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    scrollbar-width: thin;
+}
+
+.toc b {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.toc ul {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+    list-style: none;
+}
+
+.toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.25rem 0.75rem;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+}
+
+.toc a.toc-h3 {
+    padding-left: 1.6rem;
+}
+
+.toc a:hover {
+    color: var(--ink);
+}
+
+.toc a.on {
+    border-left-color: var(--mint);
+    color: var(--ink);
+    font-weight: 500;
+}
+
+/* 목차가 본문을 좁히는 폭에서는 본문이 먼저다 */
+@media (max-width: 1180px) {
+    .container-note {
+        grid-template-columns: minmax(0, 720px);
+    }
+
+    .container-note > .toc {
+        display: none;
+    }
+}
+
+.qa {
+    margin: 0.75rem 0;
+    padding: 0 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.qa summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.qa summary::-webkit-details-marker {
+    display: none;
+}
+
+.qa summary::after {
+    content: "답 보기";
+    flex: none;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 2;
+}
+
+.qa[open] summary::after {
+    content: "접기";
+}
+
+.qa > :last-child:not(summary) {
+    margin-bottom: 1rem;
+}
+
+.qa > p:nth-child(2) {
+    margin-top: 0;
+}
+
 .entry-head {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
@@ -833,9 +958,8 @@ a.entry-category:hover {
 /* 요약과 노트 본문이 같은 색이면 어디까지가 한 줄 요약인지 경계가 없다 */
 .entry-summary {
     margin: 0 0 1.75rem;
-    padding-left: 0.9rem;
-    border-left: 2px solid var(--line);
     color: var(--muted);
+    font-size: 1.1rem;
 }
 
 .entry-nav {

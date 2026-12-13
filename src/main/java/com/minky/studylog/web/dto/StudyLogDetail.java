@@ -27,6 +27,9 @@ public record StudyLogDetail(
         String summary,
         String noteHtml) {
 
+    /** 한글을 눈으로 읽는 속도를 분당 500자 안팎으로 잡은 값. */
+    private static final int CHARS_PER_MINUTE = 500;
+
     public static StudyLogDetail from(StudyLog log, String noteHtml) {
         return new StudyLogDetail(
                 log.getId(),
@@ -61,5 +64,10 @@ public record StudyLogDetail(
 
     public String shortTitle() {
         return CsField.shortTitle(title);
+    }
+
+    public int readingMinutes() {
+        int chars = noteHtml.replaceAll("<[^>]+>", "").length();
+        return Math.max(1, Math.round((float) chars / CHARS_PER_MINUTE));
     }
 }

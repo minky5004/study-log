@@ -6,10 +6,12 @@
     <title th:text="${log.title()} + ' · study-log'">기록 · study-log</title>
 </head>
 <body>
-<main class="container container-narrow">
+<main class="container container-note">
     <article class="entry">
         <header class="entry-head">
-            <h1 th:text="${log.title()}">자료 구조 복습</h1>
+            <p class="entry-crumb" th:if="${log.csField()}"
+               th:text="'CS 노트 · ' + ${log.csField().label}">CS 노트 · 네트워크</p>
+            <h1 th:text="${log.csField() == null ? log.title() : log.shortTitle()}">자료 구조 복습</h1>
             <p class="entry-meta">
                 <a class="entry-category" th:classappend="'cat-' + ${log.categoryColorIndex()}"
                    th:href="@{/logs(categoryName=${log.categoryName()})}"
@@ -19,6 +21,8 @@
                 <span th:text="${#temporals.format(log.startTime(), 'HH:mm')} + '–'
                         + ${#temporals.format(log.endTime(), 'HH:mm')}">14:00–15:20</span>
                 <span th:text="${log.durationText()}">1시간 20분</span>
+                <span th:unless="${#strings.isEmpty(log.noteHtml())}"
+                      th:text="'읽는 데 약 ' + ${log.readingMinutes()} + '분'">읽는 데 약 3분</span>
             </p>
             <p class="entry-tags" th:unless="${log.tags().isEmpty()}">
                 <a class="session-tag" th:each="tag : ${log.tags()}"
@@ -44,6 +48,10 @@
         <a sec:authorize="isAuthenticated()" class="button button-danger"
            th:href="@{/logs/{id}/delete(id=${log.id()})}">삭제</a>
     </nav>
+
+    <!-- 제목이 둘 이상이면 스크립트가 채운다. 새니타이즈가 제목의 id 를 지워 서버에서는 걸 자리가 없다 -->
+    <aside class="toc" aria-label="이 글의 목차" hidden></aside>
+    <script th:src="@{/js/note.js}" defer></script>
 </main>
 </body>
 </html>
