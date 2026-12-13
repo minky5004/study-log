@@ -151,6 +151,8 @@ function drawHeatmap(box, response) {
     box.replaceChildren(
             wrap('heatmap-row', weekdayLabels(), wrap('heatmap-body', months, grid)),
             legend());
+    // 좁은 화면에서는 일부만 보인다. 왼쪽 끝이 아니라 최근부터 보이게 한다
+    box.firstElementChild.scrollLeft = box.firstElementChild.scrollWidth;
     return true;
 }
 

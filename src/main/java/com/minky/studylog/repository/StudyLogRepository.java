@@ -1,7 +1,9 @@
 package com.minky.studylog.repository;
 
 import com.minky.studylog.domain.StudyLog;
+import com.minky.studylog.repository.projection.CategoryCount;
 import com.minky.studylog.repository.projection.CategoryTotal;
+import com.minky.studylog.repository.projection.CsNoteTag;
 import com.minky.studylog.repository.projection.DailyTotal;
 import com.minky.studylog.repository.projection.StartTimeSlice;
 import java.time.LocalDate;
@@ -122,6 +124,24 @@ public interface StudyLogRepository extends JpaRepository<StudyLog, Long> {
      */
     @Query("select t from StudyLog l join l.tags t group by t order by count(t) desc, t asc")
     List<String> findDistinctTagsByUsage();
+
+    /** CS 노트의 제목과 태그. 먼저 공부한 것이 앞에 와, 새 노트가 늘어도 메뉴의 기존 순서가 그대로다. */
+    @Query("""
+            select new com.minky.studylog.repository.projection.CsNoteTag(l.id, l.title, t)
+            from StudyLog l join l.tags t
+            where :noteTag member of l.tags
+            order by l.studyDate asc, l.startTime asc, l.id asc
+            """)
+    List<CsNoteTag> findCsNoteTags(@Param("noteTag") String noteTag);
+
+    @Query("""
+            select new com.minky.studylog.repository.projection.CategoryCount(c.id, c.name, count(l))
+            from StudyLog l join l.category c
+            where c.nameKey <> :excludedKey
+            group by c.id, c.name
+            order by count(l) desc, c.name asc
+            """)
+    List<CategoryCount> findCategoryCountsExcept(@Param("excludedKey") String excludedKey);
 
     /**
      * 일별 합계. 히트맵과 주·월 추이가 모두 이 결과에서 파생되므로 날짜 단위까지만 DB 가 접는다 —

@@ -2,14 +2,17 @@ package com.minky.studylog.web;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.servlet.RequestDispatcher;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -30,7 +33,7 @@ class LayoutTest {
     private static final String REPO_LINK = "github.com/minky5004/study-log";
 
     /** 홈의 lead 와 같은 문장. 카드에 뜨는 소개와 화면에 보이는 소개가 갈리지 않게. */
-    private static final String LEAD_SENTENCE = "공부 세션을 기록하고 통계로 보는 로그북";
+    private static final String LEAD_SENTENCE = "공부한 CS를 하루에 하나씩 쉽게 풀어 쓰는 곳";
 
     /**
      * 배포 URL 을 받은 사람이 코드로 갈 수 있는 유일한 자리라, 프래그먼트가 빠지면 배포본과
@@ -67,6 +70,21 @@ class LayoutTest {
         mockMvc.perform(get("/logs/999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(Matchers.containsString(REPO_LINK)));
+    }
+
+    /**
+     * 스프링의 오류 화면이 메뉴를 실으면 DB 가 끊겨 나온 500 이 메뉴를 그리다 다시 실패한다.
+     * {@code /error} 를 직접 부르는 것은 MockMvc 가 오류 디스패치를 흉내 내지 않기 때문이다.
+     */
+    @Test
+    @DisplayName("왼쪽 메뉴는 화면에만 · 오류 화면에는 없음")
+    void carriesSidebarExceptOnErrorPage() throws Exception {
+        mockMvc.perform(get("/")).andExpect(model().attributeExists("sidebar"));
+        mockMvc.perform(get("/error").accept(MediaType.TEXT_HTML)
+                        .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 500))
+                .andExpect(status().isInternalServerError())
+                .andExpect(model().attributeDoesNotExist("sidebar"))
+                .andExpect(content().string(Matchers.containsString("문제가 생겼습니다")));
     }
 
     /**

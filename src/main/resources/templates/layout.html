@@ -18,11 +18,11 @@
       그러면 로컬·컨테이너 실행에서 어긋난 주소가 카드에 실린다. 언롤러는 og:url 이 없으면 가져온
       주소를 그대로 쓴다
     -->
-    <meta name="description" content="공부 세션을 기록하고 통계로 보는 로그북">
+    <meta name="description" content="공부한 CS를 하루에 하나씩 쉽게 풀어 쓰는 곳">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="study-log">
     <meta property="og:title" content="study-log">
-    <meta property="og:description" content="공부 세션을 기록하고 통계로 보는 로그북">
+    <meta property="og:description" content="공부한 CS를 하루에 하나씩 쉽게 풀어 쓰는 곳">
     <!--
       두 벌을 두는 이유는 서로 다른 것을 막기 때문이다. SVG 는 크기별 png 를 쌓지 않고 탭 아이콘을
       내주고, .ico 는 /favicon.ico 를 무조건 두드리는 쪽(크롤러 · 미리보기 봇 · 옛 사파리)이 없는
@@ -37,10 +37,14 @@
           integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T"
           crossorigin="anonymous">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/site.js}" defer></script>
 </head>
 <body>
 <header class="topbar">
     <a class="brand" th:href="@{/}">study-log</a>
+    <form class="topbar-search" role="search" method="get" th:action="@{/logs}">
+        <input type="search" name="keyword" placeholder="기록 검색" aria-label="기록 검색">
+    </form>
     <nav>
         <a th:href="@{/logs}">기록</a>
         <a th:href="@{/plans}">계획</a>
@@ -51,8 +55,16 @@
             <button type="submit" class="link-button">로그아웃</button>
         </form>
     </nav>
+    <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side"
+            th:if="${sidebar}">목차</button>
 </header>
-<main th:replace="${content}"></main>
+<!-- 오류 화면에는 메뉴가 없다 — 메뉴는 DB 를 읽는다 -->
+<div class="shell" th:classappend="${sidebar} ? 'shell-side'">
+    <th:block th:if="${sidebar}">
+        <nav th:replace="~{fragments/sidebar :: sidebar}"></nav>
+    </th:block>
+    <main th:replace="${content}"></main>
+</div>
 <!--
   배포본에서 코드로 나가는 유일한 자리. README 에서 배포로 가는 링크는 있지만 역방향이 없어,
   이력서에 배포 URL 만 적힌 경우 링크를 받은 사람이 소스로 갈 수단이 하나도 없었다.

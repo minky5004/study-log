@@ -1,5 +1,6 @@
 package com.minky.studylog.web.dto;
 
+import com.minky.studylog.domain.CsField;
 import com.minky.studylog.domain.StudyLog;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -51,5 +52,14 @@ public record StudyLogDetail(
 
     public int categoryColorIndex() {
         return CategoryPalette.indexOf(categoryId);
+    }
+
+    /** CS 노트가 아니면 {@code null}. */
+    public CsField csField() {
+        return CsField.of(tags);
+    }
+
+    public String shortTitle() {
+        return CsField.shortTitle(title);
     }
 }

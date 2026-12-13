@@ -6,7 +6,9 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.minky.studylog.domain.Category;
 import com.minky.studylog.domain.StudyLog;
+import com.minky.studylog.repository.projection.CategoryCount;
 import com.minky.studylog.repository.projection.CategoryTotal;
+import com.minky.studylog.repository.projection.CsNoteTag;
 import com.minky.studylog.repository.projection.DailyTotal;
 import com.minky.studylog.repository.projection.StartTimeSlice;
 import com.minky.studylog.support.PostgresTestContainer;
@@ -258,6 +260,23 @@ class StudyLogRepositoryTest {
         // 동률까지 정하지 않으면 순서가 DB 마다 갈려 화면 제안이 흔들린다
         assertThat(studyLogRepository.findDistinctTagsByUsage())
                 .containsExactly("jpa", "http", "큐");
+    }
+
+    @Test
+    @DisplayName("왼쪽 메뉴 재료 — 표식이 붙은 기록의 태그 전부 · CS 를 뺀 분야별 기록 수")
+    void readsSidebarRows() {
+        LocalDate date = LocalDate.of(2026, 12, 14);
+        saveLog("CS · 큐", "요약", null, "CS", List.of("cs-note", "data-structure"), date);
+        saveLog("CS · 스택", "요약", null, "CS", List.of("data-structure"), date);
+        saveLog("하나", "요약", null, "Spring", List.of("jpa"), date);
+        flushAndClear();
+
+        assertThat(studyLogRepository.findCsNoteTags("cs-note"))
+                .extracting(CsNoteTag::title, CsNoteTag::tag)
+                .containsExactlyInAnyOrder(tuple("CS · 큐", "cs-note"), tuple("CS · 큐", "data-structure"));
+        assertThat(studyLogRepository.findCategoryCountsExcept(Category.toKey("CS")))
+                .extracting(CategoryCount::categoryName, CategoryCount::logCount)
+                .containsExactly(tuple("Spring", 1L));
     }
 
     @Test

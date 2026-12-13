@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import com.minky.studylog.config.SecurityConfig;
+import com.minky.studylog.service.SidebarService;
 import com.minky.studylog.service.StudyLogNotFoundException;
 import com.minky.studylog.service.StudyLogService;
 import com.minky.studylog.service.SuggestionService;
@@ -52,7 +53,7 @@ import org.springframework.test.web.servlet.MockMvc;
 // SecurityConfig 가 remember-me 토큰 저장소를 함께 들고 오는데 화면 슬라이스에는 DB 가 없다.
 // 여기서 재는 것은 권한 경계와 화면이지 토큰이 어디에 담기는가가 아니다 — 실제 저장소를
 // 밟는 곳은 RememberMeTest 하나다
-@MockitoBean(types = DataSource.class)
+@MockitoBean(types = {DataSource.class, SidebarService.class})
 @ActiveProfiles("test")
 @WithMockUser(roles = "ADMIN")
 class StudyLogControllerTest {
