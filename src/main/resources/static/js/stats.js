@@ -320,7 +320,7 @@ function drawHours(box, minutesByHour) {
         type: 'bar',
         data: {
             labels: minutesByHour.map((_, hour) => `${hour}시`),
-            datasets: [{ data: minutesByHour.map(toHours), backgroundColor: cssVar('--cat-1') }]
+            datasets: [{ data: minutesByHour.map(toHours), backgroundColor: cssVar('--accent') }]
         },
         // 24칸에 눈금을 다 적으면 글자가 서로 붙는다. 세 시간마다 하나만 남긴다
         options: barOptions(minutesByHour, {

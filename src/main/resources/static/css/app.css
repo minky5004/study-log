@@ -1,37 +1,45 @@
 /*
- * 로그북 — 단일 다크 테마. 라이트 테마를 두지 않는 이유는 분야 색 6종이 밝은 바탕에서
- * 채도를 잃어 구분이 무너지기 때문. 팔레트 근거는 계획 문서의 시각 컨셉 절에 있다.
+ * 문서 사이트 — 단일 라이트 테마. 흰 바탕에 검정 글자이고, 초록은 지금 위치와 링크에만 쓴다.
+ * 분야 색은 흰 바탕에서도 여섯이 서로 갈리는 값으로 골랐다(색각 이상 시뮬레이션 포함).
+ * 일부는 바탕과의 대비가 3:1 에 못 미치므로 색 옆에 이름을 늘 함께 적는다.
  */
 :root {
-    --bg: #14181c;
-    --panel: #1c2228;
-    --line: #2b333b;
-    --fg: #d8e0e6;
-    --muted: #7d8c94;
-    --accent: #00e054;
-    --danger: #ff6b5b;
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --surface: #f7f7f7;
+    --line: #e5e5e5;
+    --line-soft: #ededed;
+    --ink: #0a0a0a;
+    --fg: #1c1c1e;
+    --muted: #5a5a5c;
+    --accent: #00795c;
+    /* 흰 바탕에서 글자로는 읽히지 않는 밝기라 선과 점에만 쓴다 */
+    --mint: #00d4a4;
+    --danger: #c0392b;
+    --code-bg: #1c1c1e;
 
     /*
      * 분야 색 6종. 규칙이 아니라 :root 에 두는 것은 차트 스크립트가 getComputedStyle 로 같은
      * 값을 읽기 때문 — 규칙 안에만 있으면 스크립트가 hex 를 한 벌 더 갖게 된다.
      */
-    --cat-0: #00e054;
-    --cat-1: #40bcf4;
-    --cat-2: #ff8000;
-    --cat-3: #e0508a;
-    --cat-4: #b48ce6;
-    --cat-5: #f0c040;
+    --cat-0: #00b894;
+    --cat-1: #ee7fac;
+    --cat-2: #f47230;
+    --cat-3: #257de0;
+    --cat-4: #6a4ce2;
+    --cat-5: #008a17;
 
     /*
-     * 우선순위 띠. 분야 색을 그대로 가리키는 것은 팔레트를 한 벌로 두기 위해서 —
-     * 여기에 hex 를 다시 적으면 팔레트를 바꾸는 날 한쪽만 따라온다.
+     * 우선순위 띠. 같은 색이 작은 글자에도 쓰여 분야 색보다 진한 값을 따로 둔다.
      * 보통은 색을 주지 않는다. 셋 다 칠하면 무엇이 급한지가 사라진다
      */
-    --prio-high: var(--cat-2);
+    --prio-high: #c2410c;
     --prio-low: var(--muted);
 
-    /* 브라우저 기본 위젯(날짜·시각 선택기, 스크롤바)까지 어두운 쪽을 쓰게 한다 */
-    color-scheme: dark;
+    --mono: "Geist Mono", "SF Mono", Menlo, Consolas, "Malgun Gothic", monospace;
+    --top: 56px;
+
+    color-scheme: light;
 }
 
 /* 배정은 서버가 하고 여기서는 인덱스를 색으로만 받는다 */
@@ -65,8 +73,10 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--fg);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
     line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
 }
 
 /* 본문이 짧아도 남는 세로 공간을 가져간다 — 이것이 없으면 위 min-height 가 푸터를 밀지 못한다 */
@@ -80,28 +90,46 @@ a {
 }
 
 .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 1.5rem;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--line);
+    height: var(--top);
+    padding: 0 2rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--bg);
+    white-space: nowrap;
 }
 
 .topbar .brand {
-    font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.topbar .brand::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--mint);
 }
 
 .topbar nav {
     display: flex;
-    gap: 1rem;
+    gap: 1.25rem;
+    margin-left: auto;
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
+    font-weight: 500;
 }
 
 .topbar nav a:hover {
-    color: var(--accent);
+    color: var(--ink);
 }
 
 /* 로그아웃은 POST 라 폼이지만 줄 안에서는 다른 메뉴와 같은 글자로 보여야 한다 */
@@ -111,8 +139,8 @@ a {
 
 /* 화면을 위아래에서 닫는 두 줄이라 상단 띠와 같은 선·같은 여백을 쓴다 */
 .sitefoot {
-    padding: 1rem 1.5rem;
-    border-top: 1px solid var(--line);
+    padding: 1.25rem 2rem;
+    border-top: 1px solid var(--line-soft);
     color: var(--muted);
     font-size: 0.85rem;
 }
@@ -161,14 +189,17 @@ a {
 
 h1 {
     margin: 0 0 0.5rem;
-    font-size: 1.75rem;
-    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
 }
 
 .lead {
     margin: 0;
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 1.05rem;
 }
 
 .page-head {
@@ -190,21 +221,21 @@ h1 {
 
 .button {
     display: inline-block;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    background: var(--accent);
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
     color: var(--bg);
     font: inherit;
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
 }
 
 .button:hover {
-    background: #2ceb75;
-    border-color: #2ceb75;
+    background: #3a3a3c;
+    border-color: #3a3a3c;
 }
 
 .button-quiet {
@@ -301,7 +332,7 @@ h1 {
 
 .day {
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 12px;
     background: var(--panel);
 }
 
@@ -442,7 +473,7 @@ a.session-tag:hover {
     margin-bottom: 2rem;
     padding: 1rem;
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: 12px;
     background: var(--panel);
 }
 
@@ -474,7 +505,7 @@ a.session-tag:hover {
     padding: 0.6rem 0.9rem;
     border: 1px solid var(--line);
     border-left: 3px solid var(--prio);
-    border-radius: 3px;
+    border-radius: 12px;
     background: var(--panel);
 }
 
@@ -626,7 +657,7 @@ a.entry-category:hover {
     padding: 1.1rem 1.25rem;
     border: 1px solid var(--line);
     border-left: 3px solid var(--danger);
-    border-radius: 4px;
+    border-radius: 12px;
     background: var(--panel);
 }
 
@@ -665,13 +696,20 @@ a.entry-category:hover {
 .note h4,
 .note h5,
 .note h6 {
-    margin: 2rem 0 0.6rem;
+    margin: 2rem 0 0.5rem;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.35;
     letter-spacing: -0.01em;
 }
 
-.note h1 { font-size: 1.35rem; }
-.note h2 { font-size: 1.15rem; }
-.note h3 { font-size: 1.02rem; }
+.note h1 { font-size: 1.65rem; }
+.note h2 { margin-top: 3rem; font-size: 1.5rem; }
+.note h3 { font-size: 1.125rem; }
+
+.note {
+    line-height: 1.75;
+}
 
 /*
  * 넷째 단부터는 크기 대신 색으로만 가른다. 본문이 1rem 이라 더 줄이면 제목이 본문보다
@@ -696,40 +734,59 @@ a.entry-category:hover {
 }
 
 .note a {
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 500;
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: var(--mint);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
 }
 
-/* 인라인만 초록으로 둔다 — 블록 전체를 한 색으로 칠하면 여러 줄에서 눈이 쉬지 못한다 */
-.note code {
-    padding: 0.1rem 0.3rem;
-    border-radius: 3px;
-    background: var(--panel);
+.note a:hover {
     color: var(--accent);
-    font-size: 0.9em;
+}
+
+.note code {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 0.86em;
 }
 
 .note pre {
-    margin: 1rem 0;
-    padding: 0.9rem 1.1rem;
+    margin: 1.25rem 0;
+    padding: 1rem;
     overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--panel);
+    border-radius: 8px;
+    background: var(--code-bg);
+    font-size: 0.88rem;
+    line-height: 1.6;
 }
 
 .note pre code {
     padding: 0;
+    border: 0;
     background: none;
-    color: var(--fg);
+    color: #fff;
+    font-size: inherit;
 }
 
 .note blockquote {
-    margin: 1rem 0;
-    padding-left: 1rem;
-    border-left: 2px solid var(--line);
-    color: var(--muted);
+    margin: 1.25rem 0;
+    padding: 0.9rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.note blockquote > :first-child {
+    margin-top: 0;
+}
+
+.note blockquote > :last-child {
+    margin-bottom: 0;
 }
 
 /* 넓은 표가 페이지를 가로로 늘리지 않게 표 안에서만 스크롤시킨다 */
@@ -739,19 +796,29 @@ a.entry-category:hover {
     max-width: 100%;
     margin: 1rem 0;
     overflow-x: auto;
-    border-collapse: collapse;
-    font-size: 0.92rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    border-spacing: 0;
+    font-size: 0.94rem;
 }
 
 .note th,
 .note td {
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--line);
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
     text-align: left;
 }
 
+.note tbody tr:last-child td {
+    border-bottom: 0;
+}
+
 .note th {
-    background: var(--panel);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
 .note hr {
@@ -836,7 +903,7 @@ textarea,
 select {
     padding: 0.5rem 0.65rem;
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: 8px;
     background: var(--panel);
     color: inherit;
     font: inherit;
@@ -875,7 +942,6 @@ button:focus-visible {
 /*
  * 조건 다섯을 한 줄에 편다. 접어 두면 무엇으로 좁힌 목록인지 화면에서 사라져,
  * 결과가 적을 때 기록이 없는 것인지 조건이 좁은 것인지 구별되지 않는다.
- * 바탕을 비워 두는 것은 입력칸(--panel)이 배경보다 밝아야 칸 경계가 보이기 때문.
  */
 .search {
     display: flex;
@@ -885,7 +951,7 @@ button:focus-visible {
     margin-bottom: 1.75rem;
     padding: 1rem;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 12px;
 }
 
 .search .field {
@@ -915,7 +981,7 @@ button:focus-visible {
     margin-bottom: 2rem;
     padding: 1.25rem;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 12px;
     background: var(--panel);
 }
 
@@ -985,7 +1051,7 @@ button:focus-visible {
 .card {
     padding: 1.1rem 1.25rem 1.25rem;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 12px;
     background: var(--panel);
 }
 
@@ -1112,8 +1178,8 @@ button:focus-visible {
 .hm-cell {
     width: var(--cell);
     height: var(--cell);
-    border-radius: 2px;
-    background: var(--line);
+    border-radius: 3px;
+    background: var(--line-soft);
 }
 
 /* 첫 주에서 조회 시작일 이전 자리. 지우면 뒤 칸이 당겨져 요일 줄이 어긋난다 */
@@ -1121,10 +1187,10 @@ button:focus-visible {
     background: none;
 }
 
-.hm-1 { background: color-mix(in srgb, var(--accent) 30%, var(--panel)); }
-.hm-2 { background: color-mix(in srgb, var(--accent) 50%, var(--panel)); }
-.hm-3 { background: color-mix(in srgb, var(--accent) 75%, var(--panel)); }
-.hm-4 { background: var(--accent); }
+.hm-1 { background: #b5efdf; }
+.hm-2 { background: #5fd9b9; }
+.hm-3 { background: #00a884; }
+.hm-4 { background: #006b51; }
 
 a.hm-cell:hover {
     outline: 1px solid var(--fg);
@@ -1180,5 +1246,22 @@ a.hm-cell:hover {
     .session-meta,
     .session-summary {
         margin-left: 0;
+    }
+
+    .topbar {
+        gap: 0.9rem;
+        padding: 0 1.25rem;
+    }
+
+    .topbar nav {
+        gap: 0.9rem;
+    }
+
+    .container {
+        padding: 1.75rem 1.25rem;
+    }
+
+    h1 {
+        font-size: 1.75rem;
     }
 }
