@@ -77,9 +77,10 @@ class LayoutTest {
      * {@code /error} 를 직접 부르는 것은 MockMvc 가 오류 디스패치를 흉내 내지 않기 때문이다.
      */
     @Test
-    @DisplayName("왼쪽 메뉴는 화면에만 · 오류 화면에는 없음")
+    @DisplayName("왼쪽 메뉴는 화면에만 · DB 없이 떠야 하는 로그인 · 오류 화면에는 없음")
     void carriesSidebarExceptOnErrorPage() throws Exception {
         mockMvc.perform(get("/")).andExpect(model().attributeExists("sidebar"));
+        mockMvc.perform(get("/login")).andExpect(model().attributeDoesNotExist("sidebar"));
         mockMvc.perform(get("/error").accept(MediaType.TEXT_HTML)
                         .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 500))
                 .andExpect(status().isInternalServerError())

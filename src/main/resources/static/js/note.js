@@ -12,12 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * "Q." 로 시작하는 인용을 누르면 답이 나오는 상자로 바꾼다. 답은 다음 인용이나 제목 앞까지다.
+ * "Q." 로 시작하는 인용을 누르면 답이 나오는 상자로 바꾼다. 답은 인용 안의 나머지 문단이고,
+ * 인용이 질문 하나뿐이면 다음 인용이나 제목 앞까지다.
  * 그 밖의 인용은 건드리지 않는다 — 예전 기록은 인용을 진짜 인용으로 쓴다.
  */
 function foldQuestions(note) {
     note.querySelectorAll(':scope > blockquote').forEach(quote => {
-        const question = quote.textContent.trim();
+        const [first, ...answer] = quote.children;
+        const question = first?.textContent.trim() ?? '';
         if (!/^Q\.\s/.test(question)) {
             return;
         }
@@ -26,9 +28,9 @@ function foldQuestions(note) {
         const summary = document.createElement('summary');
         box.className = 'qa';
         summary.textContent = question.replace(/^Q\.\s*/, '');
-        box.append(summary);
+        box.append(summary, ...answer);
         quote.before(box);
-        while (quote.nextElementSibling
+        while (answer.length === 0 && quote.nextElementSibling
                 && !/^(BLOCKQUOTE|H[1-6])$/.test(quote.nextElementSibling.tagName)) {
             box.append(quote.nextElementSibling);
         }

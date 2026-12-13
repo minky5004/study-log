@@ -38,13 +38,13 @@ window.SCENES = {
     ["SYN+ACK 보내기", "s", "SYN+ACK", 300, 91, 0, "CLOSED", "SYN_RECEIVED", "서버는 평소처럼 답합니다. 하지만 아직 '연결됨'은 아닙니다. 상대의 확인을 기다립니다."],
     ["모르는 연결이라고 알리기", "c", "RST", 91, null, 0, "CLOSED", "LISTEN", "클라이언트: \"저는 그런 연결 모릅니다.\" RST(reset, 연결 취소)를 보냅니다.\n서버는 바로 LISTEN 으로 돌아갑니다. 잘못된 연결이 만들어지지 않았습니다."],
   ] },
-  two: { fake: 1, c: "CLOSED", s: "LISTEN", rows: [
+  two: { c: "CLOSED", s: "LISTEN", rows: [
     ["옛날 SYN 도착시키기", "c", "SYN", 90, null, 0, "CLOSED", "ESTABLISHED", "2번짜리 규칙이라면 서버는 SYN 을 받고 답하는 순간 연결된 것으로 칩니다.\n상대가 정말 원하는지 확인하지 않았습니다.", { old: 1 }],
     ["SYN+ACK 보내기", "s", "SYN+ACK", 300, 91, 0, "CLOSED", "ESTABLISHED", "클라이언트는 연결을 원한 적이 없습니다. 그런데 서버는 연결됐다고 믿습니다."],
     ["서버가 데이터 보내기", "s", "ACK · 데이터", 301, 91, 5, "CLOSED", "ESTABLISHED", "받을 사람이 없는 연결에 메모리를 쓰고 데이터까지 보냅니다.\n서버의 번호 300 을 상대가 알아들었는지도 확인된 적이 없습니다."],
   ] },
 
-  closeData: { c: "ESTABLISHED", s: "ESTABLISHED", cNext: 100, sNext: 300, rows: [
+  closeData: { c: "ESTABLISHED", s: "ESTABLISHED", rows: [
     ["FIN 보내기", "c", "FIN+ACK", 100, 300, 0, "FIN_WAIT_1", "CLOSE_WAIT", "클라이언트: \"저는 더 보낼 것이 없어요.\"\n'이제 그만 받겠다'가 아니라 '그만 보내겠다'는 뜻입니다."],
     ["알았다고 답하기", "s", "ACK", 300, 101, 0, "FIN_WAIT_2", "CLOSE_WAIT", "서버: \"알겠어요. 그런데 저는 아직 보낼 게 남았어요.\"\n한쪽 방향만 닫혔습니다. 이것을 half-close(반만 닫힘)라고 합니다."],
     ["남은 데이터 보내기", "s", "ACK · hello", 300, 101, 5, "FIN_WAIT_2", "CLOSE_WAIT", "반대 방향은 아직 열려 있어서 데이터가 정상으로 전달됩니다."],
@@ -53,14 +53,14 @@ window.SCENES = {
     ["마지막 ACK 보내기", "c", "ACK", 101, 306, 0, "TIME_WAIT", "CLOSED", "서버는 바로 닫힙니다. 먼저 끊자고 한 클라이언트는 아직 닫히지 않습니다."],
     ["2MSL 기다리기", "wait", "2MSL 동안 기다림", "CLOSED", "CLOSED", "아무 일이 없으면 클라이언트도 닫힙니다. 왜 기다리는지는 'TIME_WAIT' 탭에서 봅니다."],
   ] },
-  closeEmpty: { c: "ESTABLISHED", s: "ESTABLISHED", cNext: 100, sNext: 300, rows: [
+  closeEmpty: { c: "ESTABLISHED", s: "ESTABLISHED", rows: [
     ["FIN 보내기", "c", "FIN+ACK", 100, 300, 0, "FIN_WAIT_1", "CLOSE_WAIT", "클라이언트: \"저는 더 보낼 것이 없어요.\""],
     ["ACK 와 FIN 을 한 번에 보내기", "s", "FIN+ACK", 300, 101, 0, "TIME_WAIT", "LAST_ACK", "서버도 보낼 것이 없어 바로 close() 했습니다. ACK 와 FIN 이 패킷 하나에 실렸습니다.\n그래서 실제로는 3번 만에 끝나는 경우도 많습니다."],
     ["마지막 ACK 보내기", "c", "ACK", 101, 301, 0, "TIME_WAIT", "CLOSED", "서버가 닫혔습니다."],
     ["2MSL 기다리기", "wait", "2MSL 동안 기다림", "CLOSED", "CLOSED", "클라이언트도 닫혔습니다."],
   ] },
 
-  waitYes: { c: "FIN_WAIT_2", s: "CLOSE_WAIT", cNext: 101, sNext: 300, rows: [
+  waitYes: { c: "FIN_WAIT_2", s: "CLOSE_WAIT", rows: [
     ["서버가 FIN 보내기", "s", "FIN+ACK", 300, 101, 0, "TIME_WAIT", "LAST_ACK", "4 way 의 세 번째 패킷부터 보겠습니다."],
     ["마지막 ACK 보내기", "c", "ACK", 101, 301, 0, "TIME_WAIT", "LAST_ACK", "하필 마지막 ACK 가 사라졌습니다. 서버는 자기 FIN 이 닿았는지 모릅니다.", { lost: 1 }],
     ["서버가 답을 기다리기", "wait", "답이 없음", "TIME_WAIT", "LAST_ACK", "서버의 재전송 타이머가 끝날 때까지 답이 없습니다. 클라이언트는 아직 TIME_WAIT 로 남아 있습니다."],
@@ -68,7 +68,7 @@ window.SCENES = {
     ["ACK 다시 보내기", "c", "ACK", 101, 301, 0, "TIME_WAIT", "CLOSED", "서버가 정상으로 닫혔습니다. 클라이언트는 2MSL 을 처음부터 다시 셉니다."],
     ["2MSL 기다리기", "wait", "2MSL 동안 기다림", "CLOSED", "CLOSED", "양쪽 다 깔끔하게 닫혔습니다."],
   ] },
-  waitNo: { fake: 1, c: "FIN_WAIT_2", s: "CLOSE_WAIT", rows: [
+  waitNo: { c: "FIN_WAIT_2", s: "CLOSE_WAIT", rows: [
     ["서버가 FIN 보내기", "s", "FIN+ACK", 300, 101, 0, "FIN_WAIT_2", "LAST_ACK", "이번에는 TIME_WAIT 가 없다고 상상해 봅니다."],
     ["마지막 ACK 보내고 바로 닫기", "c", "ACK", 101, 301, 0, "CLOSED", "LAST_ACK", "클라이언트는 ACK 를 보내자마자 연결을 잊었습니다. 그런데 그 ACK 가 사라졌습니다.", { lost: 1 }],
     ["서버가 답을 기다리기", "wait", "답이 없음", "CLOSED", "LAST_ACK", "서버는 계속 답을 기다립니다."],
@@ -186,7 +186,7 @@ picker2("TIME_WAIT", [["TIME_WAIT 있음 (실제)", "waitYes"], ["TIME_WAIT 없�
     ["직접 해 보려면", `<p>서버를 하나 켜 두고(예: 8080 포트의 Spring Boot) 브라우저로 접속한 뒤 확인합니다.</p><pre>netstat -ano | findstr :8080      (Windows)
 ss -tan | grep 8080               (Linux)</pre><p>이름이 조금씩 다릅니다. 표준의 <code>SYN-RECEIVED</code> 를 리눅스 ss 는 <code>SYN-RECV</code>, <code>ESTABLISHED</code> 를 <code>ESTAB</code> 로 줄여 씁니다.</p>`],
     ["면접에서 물으면 이 순서로", `<ol><li>3 way 가 무엇인지 — SYN, SYN+ACK, ACK 로 <b>서로의 시작 번호</b>를 맞춘다</li><li>왜 3번인지 — 양쪽 방향을 확인하고 <b>옛 SYN</b> 을 걸러 낸다</li><li>왜 끊기는 4번인지 — 길이 두 개이고, FIN 은 <b>프로그램이 close() 할 때</b> 나간다</li><li>TIME_WAIT 는 왜 있는지 — <b>마지막 ACK 유실</b>과 <b>옛 패킷</b></li><li>실무 — CLOSE_WAIT 는 누수 의심, TIME_WAIT 는 연결 재사용</li></ol>`],
-    ["참고한 자료", `<ul><li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a> — TCP 표준. 그림의 번호와 상태는 Figure 5 · 6 · 8 · 12 를 따랐습니다</li><li><a href="https://www.rfc-editor.org/rfc/rfc6298.html">RFC 6298</a> — 재전송 타이머</li><li><a href="https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html">리눅스 커널 ip-sysctl 문서</a> — 재전송 횟수와 시간</li><li><a href="https://github.com/gyoogle/tech-interview-for-developer">gyoogle/tech-interview-for-developer</a> — 주제를 고를 때 참고</li></ul>`],
+    ["참고한 자료", `<ul><li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a> — TCP 표준. 그림의 번호와 상태는 Figure 5 · 6 · 8 · 12 를 따랐습니다</li><li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc6298.html">RFC 6298</a> — 재전송 타이머</li><li><a target="_blank" rel="noopener" href="https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html">리눅스 커널 ip-sysctl 문서</a> — 재전송 횟수와 시간</li><li><a target="_blank" rel="noopener" href="https://github.com/gyoogle/tech-interview-for-developer">gyoogle/tech-interview-for-developer</a> — 주제를 고를 때 참고</li></ul>`],
   ],
   sum: "handshake 는 운영체제가 한다. 내 코드가 정하는 것은 언제 연결하고 언제 닫느냐다" },
 ];

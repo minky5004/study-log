@@ -173,7 +173,15 @@ function ladder(scene, start) {
 <script src="ch-tcp.js"></script>
 <script>
 // 노트 안에 끼워 넣었을 때는 바깥 화면이 제목과 길 안내를 이미 갖고 있다
-if (parent !== window) document.documentElement.className = "embedded";
+if (parent !== window) {
+  document.documentElement.className = "embedded";
+  // 탭 이동이 바깥 화면의 방문 기록에 쌓이면 뒤로 가기가 글을 떠나지 못한다
+  $("#tabs").onclick = (e) => {
+    if (!e.target.hash) return;
+    e.preventDefault();
+    location.replace(e.target.hash);
+  };
+}
 
 function go(hash) {
   const si = TCP[hash.slice(1)] ? Number(hash.slice(1)) : 0, sec = TCP[si];
