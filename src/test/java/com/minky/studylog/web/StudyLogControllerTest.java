@@ -2,6 +2,7 @@ package com.minky.studylog.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import com.minky.studylog.config.SecurityConfig;
+import com.minky.studylog.service.SidebarService;
 import com.minky.studylog.service.StudyLogNotFoundException;
 import com.minky.studylog.service.StudyLogService;
 import com.minky.studylog.service.SuggestionService;
@@ -52,7 +54,7 @@ import org.springframework.test.web.servlet.MockMvc;
 // SecurityConfig 가 remember-me 토큰 저장소를 함께 들고 오는데 화면 슬라이스에는 DB 가 없다.
 // 여기서 재는 것은 권한 경계와 화면이지 토큰이 어디에 담기는가가 아니다 — 실제 저장소를
 // 밟는 곳은 RememberMeTest 하나다
-@MockitoBean(types = DataSource.class)
+@MockitoBean(types = {DataSource.class, SidebarService.class})
 @ActiveProfiles("test")
 @WithMockUser(roles = "ADMIN")
 class StudyLogControllerTest {
@@ -239,6 +241,23 @@ class StudyLogControllerTest {
         mockMvc.perform(get("/logs").param("keyword", "C++").param("tag", "jpa").param("page", "9"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/logs?keyword=C%2B%2B&tag=jpa&page=1"));
+    }
+
+    @Test
+    @DisplayName("CS 노트 상세는 세부 분야를 앞세우고 제목의 머리말을 뗀다 · 예전 기록은 그대로")
+    void csNoteDetailShowsField() throws Exception {
+        Mockito.when(studyLogService.findById(2L)).thenReturn(new StudyLogDetail(2L, "CS · OSI 7계층",
+                LocalDate.of(2026, 12, 14), LocalTime.of(9, 0), LocalTime.of(10, 0), 60, "CS", 2L,
+                List.of("cs-note", "network"), null, "<p>" + "가".repeat(1600) + "</p>"));
+        Mockito.when(studyLogService.findById(1L)).thenReturn(detail("<p>큐</p>"));
+
+        mockMvc.perform(get("/logs/2"))
+                .andExpect(content().string(containsString("CS 노트 · 네트워크")))
+                .andExpect(content().string(containsString("<h1>OSI 7계층</h1>")))
+                .andExpect(content().string(containsString("읽는 데 약 3분")));
+        mockMvc.perform(get("/logs/1"))
+                .andExpect(content().string(not(containsString("entry-crumb"))))
+                .andExpect(content().string(not(containsString("읽는 데 약"))));
     }
 
     private StudyLogDetail detail(String noteHtml) {

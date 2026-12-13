@@ -70,6 +70,8 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers(STATE_CHANGING).authenticated()
                         .anyRequest().permitAll())
+                // 노트가 같은 사이트의 /interactive/ 페이지를 iframe 으로 펼친다. 기본값 DENY 는 그것까지 막는다
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .formLogin(form -> form.loginPage(LOGIN_PATH).permitAll())
                 .csrf(csrf -> csrf.csrfTokenRepository(new CookieCsrfTokenRepository()))
                 // 유효기간은 기본값(2주) 그대로 둔다 — 쓸 때마다 갱신되므로 매일 여는 도구에서는

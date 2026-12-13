@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -176,6 +177,14 @@ class SecurityAccessTest {
     void logsInWithConfiguredAccount() throws Exception {
         mockMvc.perform(formLogin().user("tester").password("test-password"))
                 .andExpect(authenticated().withRoles("ADMIN"));
+    }
+
+    @Test
+    @DisplayName("누르는 페이지는 비로그인도 열림 · 다른 사이트에서 끼워 넣는 것은 거부")
+    void interactivePageIsFramableOnlyBySameOrigin() throws Exception {
+        mockMvc.perform(get("/interactive/tcp/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
     }
 
     @Test

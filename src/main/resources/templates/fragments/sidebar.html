@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  왼쪽 메뉴. 지금 화면이 무엇인지는 각 화면이 이미 가진 모델로 안다 — 상세는 log, 목록은 cond.
+  노트를 읽는 중에는 그 노트가 든 분야만 펼쳐 둔다. 노트가 늘면 전부 펼친 메뉴에서 지금 위치가 묻힌다
+-->
+<nav class="side" id="side" aria-label="전체 목차" th:fragment="sidebar">
+    <th:block th:unless="${sidebar.noteGroups().isEmpty()}">
+        <h2>CS 노트</h2>
+        <details th:each="group : ${sidebar.noteGroups()}"
+                 th:open="${log?.csField() == null or log.csField() == group.field()}">
+            <summary th:text="${group.field().label}">네트워크</summary>
+            <ul>
+                <li th:each="note : ${group.notes()}">
+                    <a th:href="@{/logs/{id}(id=${note.id()})}" th:text="${note.title()}"
+                       th:attr="aria-current=${log?.id() == note.id() ? 'page' : null}">OSI 7계층</a>
+                </li>
+            </ul>
+        </details>
+    </th:block>
+    <th:block th:unless="${sidebar.categories().isEmpty()}">
+        <h2>개발 기록</h2>
+        <ul class="side-categories">
+            <li th:each="category : ${sidebar.categories()}">
+                <a th:href="@{/logs(categoryName=${category.name()})}"
+                   th:classappend="'cat-' + ${category.colorIndex()}"
+                   th:attr="aria-current=${cond?.categoryName == category.name() ? 'page' : null}">
+                    <span th:text="${category.name()}">Spring</span>
+                    <span class="side-count" th:text="${category.logCount()}">138</span>
+                </a>
+            </li>
+        </ul>
+    </th:block>
+</nav>
+</body>
+</html>

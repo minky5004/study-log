@@ -151,6 +151,8 @@ function drawHeatmap(box, response) {
     box.replaceChildren(
             wrap('heatmap-row', weekdayLabels(), wrap('heatmap-body', months, grid)),
             legend());
+    // 좁은 화면에서는 일부만 보인다. 왼쪽 끝이 아니라 최근부터 보이게 한다
+    box.firstElementChild.scrollLeft = box.firstElementChild.scrollWidth;
     return true;
 }
 
@@ -320,7 +322,7 @@ function drawHours(box, minutesByHour) {
         type: 'bar',
         data: {
             labels: minutesByHour.map((_, hour) => `${hour}시`),
-            datasets: [{ data: minutesByHour.map(toHours), backgroundColor: cssVar('--cat-1') }]
+            datasets: [{ data: minutesByHour.map(toHours), backgroundColor: cssVar('--accent') }]
         },
         // 24칸에 눈금을 다 적으면 글자가 서로 붙는다. 세 시간마다 하나만 남긴다
         options: barOptions(minutesByHour, {

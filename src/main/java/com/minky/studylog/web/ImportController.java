@@ -1,5 +1,6 @@
 package com.minky.studylog.web;
 
+import com.minky.studylog.service.SidebarService;
 import com.minky.studylog.service.importer.MarkdownImportService;
 import java.util.List;
 import org.springframework.stereotype.Controller;
@@ -13,9 +14,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class ImportController {
 
     private final MarkdownImportService importService;
+    private final SidebarService sidebarService;
 
-    public ImportController(MarkdownImportService importService) {
+    public ImportController(MarkdownImportService importService, SidebarService sidebarService) {
         this.importService = importService;
+        this.sidebarService = sidebarService;
     }
 
     @GetMapping("/import")
@@ -31,6 +34,8 @@ public class ImportController {
     @PostMapping("/import")
     public String upload(@RequestParam("files") List<MultipartFile> files, Model model) {
         model.addAttribute("report", importService.importFrom(files));
+        // SidebarAdvice 는 이 메서드보다 먼저 돌아 방금 들어온 기록을 모른다
+        model.addAttribute("sidebar", sidebarService.sidebar());
         return "io/import";
     }
 }
