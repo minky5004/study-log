@@ -30,7 +30,7 @@ DB 에서는 부팅의 `validate` 가 불일치를 잡고 앱이 뜨지 않는�
     찼는데 `flyway_schema_history` 가 없는 DB 를 만나면 그 DB 의 이력부터 본다. 근거는
     `application-prod.properties` 의 Flyway 주석.
 
-## 지금 적용된 것
+## 사고 당시 적용된 것 (2026-08-16)
 
 | 파일 | 운영(Neon) | 로컬 볼륨 |
 |---|---|---|
