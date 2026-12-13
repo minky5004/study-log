@@ -4,19 +4,26 @@
 
 ![CI](https://github.com/minky5004/study-log/actions/workflows/ci.yml/badge.svg)
 
-> CS 노트와 공부 시간의 세션 단위 기록 · 쌓인 기록에 검색·통계로 되묻기 — 둘을 겸하는 웹 애플리케이션
+> 공부 시간과 CS 노트의 기록장 · 검색과 통계로 되짚어 보는 웹 애플리케이션
 
-**[study-log-n6ez.onrender.com](https://study-log-n6ez.onrender.com)** — 무료 티어 · 첫 접속은
-기동 대기 약 3분 · 뜬 뒤로는 1초 안팎
+**[study-log-n6ez.onrender.com](https://study-log-n6ez.onrender.com)** — 로그인 없이 열람 · 무료 티어 · 첫 접속은
+기동 대기 약 3분
 
-마크다운 TIL 리포의 대체. 파일의 한계는 둘 — 분야·기간·태그 조합으로 좁히기 불가 · 파일 목록만으로
-꾸준함 확인 불가. DB 이관으로 검색·통계 확보 · 잃을 뻔한 파일 형식은 **마크다운 재내보내기로
-회수**(옵시디언 vault 에서 그대로 열람).
+마크다운 TIL 리포의 대체. 파일의 한계는 둘 — 분야·기간·태그를 조합한 검색 불가 · 파일 목록만으로
+꾸준함 확인 불가. DB 로 옮겨 얻은 검색·통계 · 잃을 뻔한 파일 형식은 **마크다운 내보내기**로 회수
 
-![홈에서 검색, 상세, 통계까지](docs/screenshots/demo.gif)
+![기록 검색, 상세, 통계, TCP 연결 페이지](docs/screenshots/demo.gif)
 
-화면의 130개 세션은 더미 아닌 실제 커밋 이력 — 개인 리포 8개의 커밋을 90분 간격으로 끊어 세션으로
-묶고 마크다운 변환 후 `/import` 업로드.
+더미 없는 실제 기록 — 처음 130개 세션은 개인 리포 8개의 커밋 이력 · 그 뒤로는
+[daily-log-bot](https://github.com/minky5004/daily-log-bot) 이 매일 올리는 개발 기록과 직접 쓴 기록
+
+## 주요 기능
+
+- **기록** — 날짜·시간·분야·태그가 붙은 마크다운 노트 · 키워드·분야·태그·기간 조합 검색
+- **통계** — 1년 잔디 · 주간/월간 추이 · 분야별 비중 · 시간대 분포
+- **CS 노트** — 분야별 왼쪽 메뉴 · 오른쪽 글 목차 · 답을 접어 둔 면접 질문 · 글 안에서 눌러 보는
+  [TCP 연결 페이지](https://study-log-n6ez.onrender.com/interactive/tcp/index.html)
+- **백업** — 옵시디언에서 그대로 열리는 마크다운 ZIP 내보내기 · 같은 파일의 가져오기
 
 ## 기술 스택
 
@@ -25,12 +32,15 @@
 | Language | Java 21 |
 | Framework | Spring Boot 4.1 · Spring Data JPA · Spring Security · Validation |
 | Database | PostgreSQL (운영 Neon · 로컬 컨테이너) · H2 (로컬 실행) · 스키마는 Flyway |
-| View | Thymeleaf 서버 렌더링(별도 프론트엔드 빌드 없음) · Chart.js · 잔디는 CSS Grid 자체 구현 |
-| Markdown | commonmark-java 렌더링 + jsoup 새니타이즈 |
+| View | Thymeleaf 서버 렌더링 · 프론트엔드 빌드 없는 바닐라 JS · Chart.js |
+| Markdown | commonmark-java 렌더링 · jsoup 새니타이즈 |
 | Test | JUnit 6 · DB 에 닿는 테스트는 Testcontainers 의 실제 PostgreSQL 위 |
 | Build · CI | Gradle · GitHub Actions · Docker Compose |
+| 배포 | Render (앱) · Neon (DB) · `main` 푸시마다 자동 배포 |
 
 ## 실행
+
+전제 Docker · 아래 명령은 Git Bash 나 리눅스·맥 셸 기준
 
 ```bash
 git clone https://github.com/minky5004/study-log.git && cd study-log
@@ -40,7 +50,7 @@ cp .env.example .env
 docker compose up -d        # → http://localhost:8080
 ```
 
-컨테이너 없이 로컬 H2 로 띄우는 통로.
+컨테이너 없이 로컬 H2 로 띄우는 통로 · 전제 JDK 21.
 
 ```bash
 export APP_ADMIN_USERNAME=admin
@@ -48,12 +58,11 @@ export APP_ADMIN_PASSWORD_HASH='$2y$10$...'
 ./gradlew bootRun           # → http://localhost:8080
 ```
 
-관리자 계정은 환경변수 전용 — 두 변수 누락 · BCrypt 해시 아닌 평문 모두 부팅 실패.
-**해시의 작은따옴표 유지** — 벗긴 값에 물리는 자리는 컴포즈의 `$` 변수 해석 · 값 절단 · 멀쩡한
-기동 · 영영 실패하는 로그인.
+두 변수 누락 · 평문 비밀번호 — 둘 다 기동 전에 걸리는 설정 오류.
+**해시의 작은따옴표는 필수** — 따옴표 없는 해시는 컴포즈의 `$` 변수 해석에 잘리는 값 · 멀쩡히 뜬 앱과
+영영 안 되는 로그인
 
-조회는 로그인 없이 공개 · 작성·수정·삭제와 **내보내기·가져오기**는 로그인 필요. 뒤 둘이 GET
-인데도 인증을 거는 이유 — 한 요청이 DB 전량을 흘려보내거나 받는 쪽 · 화면 단위 조회와 다른 취급.
+조회는 공개 · 작성·수정·삭제와 내보내기·가져오기는 로그인 필요
 
 ## 구조
 
@@ -63,19 +72,17 @@ study-log/
 ├── compose.yaml · Dockerfile       앱 + PostgreSQL · 프로파일 바닥값 prod
 └── src/main/
     ├── java/com/minky/studylog/
-    │   ├── config/                 관리자 계정 · 권한 바닥값 · 고정 토큰 remember-me
-    │   ├── domain/                 엔티티 · 자정 넘김 시간 계산 · 태그 순서 컬럼
+    │   ├── config/                 관리자 계정 · 접근 권한 · 고정 토큰 remember-me
+    │   ├── domain/                 엔티티 · 자정 넘김 시간 계산 · CS 노트 분야
     │   ├── repository/             조회 · 통계 group by
-    │   ├── service/                CRUD · 분야/태그 정규화 · 통계 집계 · 마크다운 렌더 + 새니타이즈
+    │   ├── service/                CRUD · 분야/태그 정규화 · 통계 집계 · 왼쪽 메뉴 · 마크다운 렌더링
     │   │   ├── export/             기록 → YAML 프론트매터 마크다운 ZIP
     │   │   └── importer/           마크다운 ZIP → 기록 (노트 하나가 트랜잭션 하나)
     │   └── web/                    컨트롤러 · 폼 DTO · 통계 JSON(/api/stats)
     └── resources/
-        ├── db/migration/           Flyway V1~V3 · 적용본 불변 · 정오표 NOTES.md
-        ├── static/interactive/     노트 안에서 펼쳐지는 정적 페이지 (TCP 연결)
-        └── templates/              home · logs · stats · plans · io · 공통 layout · 프래그먼트
+        ├── db/migration/           Flyway 스크립트 · 배포한 파일은 수정 금지(이유는 NOTES.md)
+        ├── static/                 CSS · JS · 글 안에서 펼쳐지는 페이지(interactive/)
+        └── templates/              화면별 Thymeleaf · 공통 레이아웃
 ```
 
-CS 노트는 별도 테이블 없이 `cs-note` 태그가 붙은 기록 — 세부 분야 태그로 왼쪽 메뉴 자리 결정.
-
-4계층 `domain → repository → service → web` · 서비스 입출력 폼 · 통계 응답은 계층 사이에 걸친 `web/dto` · 마크다운 입출력만 `service` 아래 하위 패키지 둘.
+CS 노트는 새 테이블 아닌 `cs-note` 태그가 붙은 기록 — 공부 시간 통계와 백업을 둘로 가르지 않는 선택
