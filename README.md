@@ -4,7 +4,7 @@
 
 ![CI](https://github.com/minky5004/study-log/actions/workflows/ci.yml/badge.svg)
 
-> 공부 시간의 세션 단위 기록 · 쌓인 기록에 검색·통계로 되묻기 — 둘을 겸하는 웹 애플리케이션
+> CS 노트와 공부 시간의 세션 단위 기록 · 쌓인 기록에 검색·통계로 되묻기 — 둘을 겸하는 웹 애플리케이션
 
 **[study-log-n6ez.onrender.com](https://study-log-n6ez.onrender.com)** — 무료 티어 · 첫 접속은
 기동 대기 약 3분 · 뜬 뒤로는 1초 안팎
@@ -72,7 +72,10 @@ study-log/
     │   └── web/                    컨트롤러 · 폼 DTO · 통계 JSON(/api/stats)
     └── resources/
         ├── db/migration/           Flyway V1~V3 · 적용본 불변 · 정오표 NOTES.md
+        ├── static/interactive/     노트 안에서 펼쳐지는 정적 페이지 (TCP 연결)
         └── templates/              home · logs · stats · plans · io · 공통 layout · 프래그먼트
 ```
+
+CS 노트는 별도 테이블 없이 `cs-note` 태그가 붙은 기록 — 세부 분야 태그로 왼쪽 메뉴 자리 결정.
 
 4계층 `domain → repository → service → web` · 서비스 입출력 폼 · 통계 응답은 계층 사이에 걸친 `web/dto` · 마크다운 입출력만 `service` 아래 하위 패키지 둘.
