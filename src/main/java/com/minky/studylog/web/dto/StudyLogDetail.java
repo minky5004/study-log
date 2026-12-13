@@ -67,7 +67,6 @@ public record StudyLogDetail(
     }
 
     public int readingMinutes() {
-        int chars = noteHtml.replaceAll("<[^>]+>", "").length();
-        return Math.max(1, Math.round((float) chars / CHARS_PER_MINUTE));
+        return Math.round((float) noteHtml.replaceAll("<[^>]+>", "").length() / CHARS_PER_MINUTE);
     }
 }

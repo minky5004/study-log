@@ -257,7 +257,7 @@ class StudyLogControllerTest {
                 .andExpect(content().string(containsString("읽는 데 약 3분")));
         mockMvc.perform(get("/logs/1"))
                 .andExpect(content().string(not(containsString("entry-crumb"))))
-                .andExpect(content().string(containsString("읽는 데 약 1분")));
+                .andExpect(content().string(not(containsString("읽는 데 약"))));
     }
 
     private StudyLogDetail detail(String noteHtml) {

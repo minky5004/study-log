@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     foldQuestions(note);
+    embedInteractive(note);
     buildToc([...note.querySelectorAll('h2, h3')], document.querySelector('.toc'));
 });
 
@@ -32,6 +33,33 @@ function foldQuestions(note) {
             box.append(quote.nextElementSibling);
         }
         quote.remove();
+    });
+}
+
+/**
+ * /interactive/ 아래 페이지로 가는 링크가 문단 하나를 혼자 쓰면 그 자리에 페이지를 펼친다.
+ * 새니타이즈가 iframe 을 지우므로 노트에는 링크만 적는다. 스크립트가 없어도 링크로 남는다.
+ */
+function embedInteractive(note) {
+    note.querySelectorAll(':scope > p > a:only-child').forEach(link => {
+        const paragraph = link.parentElement;
+        if (link.origin !== location.origin || !link.pathname.startsWith('/interactive/')
+                || paragraph.textContent.trim() !== link.textContent.trim()) {
+            return;
+        }
+
+        const frame = document.createElement('iframe');
+        frame.className = 'interactive';
+        frame.title = link.textContent;
+        frame.src = link.href;
+        // 안쪽 내용이 버튼을 누를 때마다 길어진다. 높이를 맞춰 두면 스크롤이 둘로 갈리지 않는다
+        frame.addEventListener('load', () => {
+            const content = frame.contentDocument.querySelector('main');
+            new ResizeObserver(() => {
+                frame.style.height = `${Math.ceil(content.getBoundingClientRect().height)}px`;
+            }).observe(content);
+        });
+        paragraph.replaceWith(frame);
     });
 }
 

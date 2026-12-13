@@ -871,6 +871,13 @@ a.session-tag:hover {
     }
 }
 
+.interactive {
+    display: block;
+    width: 100%;
+    height: 700px;
+    border: 0;
+}
+
 .qa {
     margin: 0.75rem 0;
     padding: 0 1.25rem;

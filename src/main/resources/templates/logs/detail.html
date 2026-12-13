@@ -21,7 +21,8 @@
                 <span th:text="${#temporals.format(log.startTime(), 'HH:mm')} + '–'
                         + ${#temporals.format(log.endTime(), 'HH:mm')}">14:00–15:20</span>
                 <span th:text="${log.durationText()}">1시간 20분</span>
-                <span th:unless="${#strings.isEmpty(log.noteHtml())}"
+                <!-- 1분짜리는 적지 않는다. 링크 한 줄뿐인 노트에 "1분" 이 붙으면 펼쳐진 페이지의 길이로 읽힌다 -->
+                <span th:if="${log.readingMinutes() > 1}"
                       th:text="'읽는 데 약 ' + ${log.readingMinutes()} + '분'">읽는 데 약 3분</span>
             </p>
             <p class="entry-tags" th:unless="${log.tags().isEmpty()}">
