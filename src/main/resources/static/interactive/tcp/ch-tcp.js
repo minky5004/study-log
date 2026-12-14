@@ -89,18 +89,10 @@ const SHOTS = [
 ];
 
 const picker = (name, options, start) => ({ name, show() {
-  stage.innerHTML = `<div class="chips" id="pick"></div><div class="ladder" id="ladder"></div>`;
-  options.forEach(([label, key]) => {
-    const b = document.createElement("button");
-    b.className = "chip";
-    b.textContent = label;
-    b.onclick = () => {
-      document.querySelectorAll("#pick button").forEach((x) => { x.classList.toggle("blue", x === b); x.setAttribute("aria-pressed", x === b); });
-      ladder(SCENES[key], start);
-    };
-    $("#pick").append(b);
+  choose(options, (key) => {
+    $("#scene").innerHTML = `<div class="ladder" id="ladder"></div>`;
+    ladder(SCENES[key], start);
   });
-  $("#pick button").click();
 } });
 
 const TCP = [
