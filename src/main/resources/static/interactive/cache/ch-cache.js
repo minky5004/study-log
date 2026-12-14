@@ -154,9 +154,9 @@ function missFrames(key) {
 
 // 6. 코어가 둘이면 — 각 코어의 캐시에 그 덩어리가 유효하게 있는지만 따진다
 function coreFrames(far) {
-  const names = ["[0]", far ? "[8]" : "[1]"], ok = [false, false];
+  const names = ["[0]", far ? "[8]" : "[1]"], ok = [false, false], had = [false, false];
   const draw = (who, hit) => `<div class="groups">${[0, 1].map((c) => `<div class="group"><span class="label">코어 ${c + 1}의 캐시 — ${names[c]}만 씀</span><div class="cells">
-    ${!ok[c] ? `<span class="cell empty">${who === null ? "빔" : "못 쓰는 복사본"}</span>`
+    ${!ok[c] ? `<span class="cell empty">${had[c] ? "못 쓰는 복사본" : "빔"}</span>`
       : (far ? [names[c], "옆 7개"] : ["[0]", "[1]"]).map((x) => `<span class="cell ${c === who ? (hit ? "good" : "bad") : ""}">${x}</span>`).join("")}</div></div>`).join("")}</div>`;
   let wait = 0;
   const frames = [{ html: draw(null) + `<div class="score">덩어리를 새로 가져온 횟수 <b>0</b></div>`,
@@ -164,12 +164,13 @@ function coreFrames(far) {
   for (let i = 0; i < 6; i++) {
     const me = i % 2, hit = ok[me];
     if (!hit) wait++;
-    ok[me] = true;
+    ok[me] = had[me] = true;
     if (!far) ok[1 - me] = false;
-    frames.push({ label: `코어 ${me + 1}이 ${names[me]} 늘리기`,
+    frames.push({ label: `${josa("코어 " + (me + 1), "이", "가")} ${names[me]} 늘리기`,
       html: draw(me, hit) + `<div class="score">덩어리를 새로 가져온 횟수 <b>${wait}</b></div>`,
       text: hit ? `덩어리가 그대로 남아 있어 바로 고쳤습니다.`
         : far ? "처음이라 한 번 가져왔습니다. 상대 코어의 덩어리는 건드리지 않습니다."
+        : !i ? "처음이라 덩어리를 가져와 고쳤습니다. 코어 2에는 아직 복사본이 없습니다."
         : `덩어리를 가져와 고쳤습니다. 그 순간 상대 코어의 복사본은 '못 씀' 표시가 됩니다.${i > 1 ? "\n내 값은 아무도 안 건드렸는데 또 가져와야 했습니다." : ""}` });
   }
   return frames;

@@ -75,17 +75,17 @@ function shareFrames(threads) {
 // 5. 같은 값을 동시에 — 누르는 순서를 사람이 정한다
 function racePlay() {
   const NAMES = ["읽기", "더하기", "쓰기"];
-  let count, t, btns;
+  let count, writes, t, btns;
   stage.innerHTML = `<div id="scene"></div>`;
   btns = [0, 1].map((i) => button("", () => step(i), true));
   button("처음부터", reset);
-  function reset() { count = 0; t = [0, 1].map(() => ({ n: 0, mine: null })); draw("두 스레드가 같은 값을 2번씩 늘립니다. 4가 되어야 맞습니다. 버튼을 누르는 순서를 마음대로 정해 보세요."); }
+  function reset() { count = writes = 0; t = [0, 1].map(() => ({ n: 0, mine: null })); draw("두 스레드가 같은 값을 2번씩 늘립니다. 4가 되어야 맞습니다. 버튼을 누르는 순서를 마음대로 정해 보세요."); }
   function step(i) {
     const me = t[i], what = me.n % 3;
-    if (what === 0) me.mine = count;
+    if (what === 0) { me.mine = count; me.seen = writes; }
     if (what === 1) me.mine++;
-    const lost = what === 2 && me.mine <= count;
-    if (what === 2) count = me.mine;
+    const lost = what === 2 && me.seen !== writes; // 읽은 뒤에 상대가 썼다면 그 값을 덮어쓴다
+    if (what === 2) { count = me.mine; writes++; }
     me.n++;
     const end = t.every((x) => x.n === 6);
     draw(end ? (count === 4 ? "4가 나왔습니다. 이번에는 운이 좋았습니다. 처음부터 다시 해서, 둘 다 '읽기'를 먼저 눌러 보세요." : `네 번 더했는데 ${count}입니다. 같은 값을 읽고 각자 더해서 덮어썼기 때문입니다.`)

@@ -74,6 +74,8 @@ function fibCalls(n, memo) {
   })(n);
   return calls;
 }
+// 큰 n 은 목록을 쌓으면 메모리를 많이 써서 횟수만 센다
+const fibCount = (n) => (n < 2 ? 1 : 1 + fibCount(n - 1) + fibCount(n - 2));
 function fibFrames(memo) {
   const n = 5, calls = fibCalls(n, memo), count = Array(n + 1).fill(0);
   const draw = (k) => cells(count.map((c, i) => cell(`fib(${i})`, i === k ? (c > 1 ? "bad" : "good") : "", c ? `${c}번` : "—")).reverse()) + score(`지금까지 부른 횟수 <b>${count.reduce((a, b) => a + b)}</b>`);
@@ -90,7 +92,7 @@ function depthFrames(half) {
   return [0, ...list.keys()].map((_, i) => ({
     label: i ? `pow(${list[i - 1]}) 부르기` : "",
     html: code(half ? ["pow(n)", "    if n == 0: return 1", "    반 = pow(n ÷ 2)", "    return 반 × 반 (홀수면 × 2)"] : ["pow(n)", "    if n == 0: return 1", "    return 2 × pow(n - 1)"], i ? (list[i - 1] ? 2 : 1) : []) + stackBox(list.slice(0, i).map((x) => `pow(${x})`)) + score(`쌓인 호출 <b>${i}</b>`),
-    text: !i ? "2를 10번 곱한 값을 구합니다." : i === list.length ? `${i}칸 만에 끝에 닿았습니다.` : half ? "문제가 절반이 되었습니다." : "문제가 1만큼 줄었습니다.",
+    text: !i ? "2를 10번 곱한 값을 구합니다." : i === 1 ? "처음 문제입니다. 아직 줄어들지 않았습니다." : i === list.length ? `${i}칸 만에 끝에 닿았습니다.` : half ? "문제가 절반이 되었습니다." : "문제가 1만큼 줄었습니다.",
   }));
 }
 
@@ -131,7 +133,7 @@ const RECURSION = [
   sub: "fib(5)를 구하는 동안 같은 계산을 몇 번이나 다시 하는지 세어 보세요. 한 번 구한 답을 적어 두면 얼마나 줄어들까요?",
   show: () => choose([["그냥 부르기", 0], ["답을 적어 두기", 1]], (m) => play(fibFrames(m))),
   items: [
-    ["호출 수가 폭발한다", `<table><tr><th></th><th>그냥 부르기</th><th>적어 두기</th></tr>${[5, 10, 20, 30].map((n) => `<tr><td>fib(${n})</td><td>${fibCalls(n, false).length.toLocaleString("ko-KR")}번</td><td>${fibCalls(n, true).length}번</td></tr>`).join("")}</table><p>이 표는 지금 이 페이지가 실제로 불러서 센 값입니다. n이 1 늘 때마다 호출이 약 1.6배가 됩니다.</p>`],
+    ["호출 수가 폭발한다", `<table><tr><th></th><th>그냥 부르기</th><th>적어 두기</th></tr>${[5, 10, 20, 30].map((n) => `<tr><td>fib(${n})</td><td>${fibCount(n).toLocaleString("ko-KR")}번</td><td>${fibCalls(n, true).length}번</td></tr>`).join("")}</table><p>이 표는 지금 이 페이지가 실제로 불러서 센 값입니다. n이 1 늘 때마다 호출이 약 1.6배가 됩니다.</p>`],
     ["메모이제이션", `<p>한 번 구한 답을 적어 두고 다시 쓰는 것을 <b>메모이제이션</b>이라고 합니다. 각 값을 한 번씩만 계산하니 O(n)으로 줄어듭니다. 동적 계획법의 출발점입니다.</p>`],
     ["적어 두어도 깊이는 그대로다", `<p>fib(100000)을 메모이제이션으로 처음 부르면, 호출 수는 약 20만 번으로 줄어도 <b>깊이는 약 10만</b>입니다. 직접 해 보니 7,643단계에서 스택 오버플로가 났습니다.</p><p>깊이까지 없애려면 작은 값부터 <b>반복문으로 채워 올라갑니다.</b></p>`],
   ],

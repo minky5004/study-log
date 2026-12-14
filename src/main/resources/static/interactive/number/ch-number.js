@@ -60,7 +60,7 @@ function fracFrames(key) {
     loop = seen.includes(rem);
     seen.push(rem);
   }
-  return [{ html: `<b class="mono" style="font-size:24px">${key}</b>`, text: "2를 곱해서 1을 넘으면 1, 못 넘으면 0을 적습니다. 남은 소수 부분으로 되풀이합니다." },
+  return [{ html: `<b class="mono" style="font-size:24px">${key}</b>`, text: "2를 곱해서 1 이상이면 1, 1보다 작으면 0을 적습니다. 남은 소수 부분으로 되풀이합니다." },
     ...steps.map((s, i) => ({
       label: "2 곱하기",
       html: `<div class="scroll"><table class="mx"><tr><th>계산</th><th>적을 값</th></tr>${steps.slice(0, i + 1).map((x, k) => `<tr><td>${x.from} × 2 = ${x.twice}</td><td class="${k === i ? "on" : ""}">${x.bit}</td></tr>`).join("")}</table></div><b class="mono" style="font-size:20px">0.${steps.slice(0, i + 1).map((x) => x.bit).join("")}${i === steps.length - 1 && loop ? "…" : ""}</b>`,
@@ -119,7 +119,7 @@ const NUMBER = [
   items: [
     ["조용히 틀린다", `<p>범위를 넘는 것을 <b>오버플로</b>라고 합니다. 많은 언어에서 정수가 넘쳐도 오류 없이 엉뚱한 값으로 계속 진행합니다. 그래서 찾기 어렵습니다.</p><p>언어마다 다르기도 합니다. 자바는 앞에서 본 것처럼 한 바퀴 돌고, C는 부호 있는 정수가 넘치면 결과를 보장하지 않으며, 파이썬의 정수는 필요한 만큼 칸을 늘립니다.</p>`],
     ["32칸 정수의 한계", `<table><tr><th></th><th>값</th></tr><tr><td>가장 큰 수</td><td>${(2 ** 31 - 1).toLocaleString("ko-KR")}</td></tr><tr><td>가장 작은 수</td><td>−${(2 ** 31).toLocaleString("ko-KR")}</td></tr></table><p>약 21억입니다. 조회 수, 파일 크기, 밀리초로 잰 시간은 금방 넘을 수 있어 64칸 정수를 씁니다.</p>`],
-    ["중간 계산도 넘칠 수 있다", `<p>결과가 작아도 계산 도중에 넘칠 수 있습니다. 두 수의 가운데를 <code>(a + b) ÷ 2</code>로 구하면 a + b에서 넘칠 수 있어, <code>a + (b − a) ÷ 2</code>로 씁니다.</p>`],
+    ["중간 계산도 넘칠 수 있다", `<p>결과가 작아도 계산 도중에 넘칠 수 있습니다. 배열 번호처럼 0 이상인 두 수의 가운데를 <code>(a + b) ÷ 2</code>로 구하면 a + b에서 넘칠 수 있어, <code>a + (b − a) ÷ 2</code>로 씁니다.</p>`],
   ],
   sum: "칸이 모자라면 한 바퀴 돈다. 오류가 나지 않아서 더 위험하다" },
 

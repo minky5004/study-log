@@ -67,11 +67,11 @@ function twoFrames(careful) {
   const draw = () => groups([group("받는 스택", line(inn)), group("꺼내는 스택", line(out))]) + group("나온 순서", line(got, (i) => (got[i] === i + 1 ? "good" : "bad"))) + score(`옮긴 횟수 <b>${moved}</b>`);
   return [{ html: draw(), text: "넣을 때는 받는 스택에, 뺄 때는 꺼내는 스택에서 합니다. 두 스택 모두 오른쪽이 맨 위입니다." }, ...STEPS.map((s) => {
     if (s !== "-") { inn.push(Number(s[1])); return { label: `${s[1]} 넣기`, html: draw(), text: "받는 스택에 넣었습니다." }; }
-    const move = inn.length && (!careful || !out.length), left = out.length;
+    const move = inn.length && (!careful || !out.length);
     if (move) while (inn.length) { out.push(inn.pop()); moved++; }
     got.push(out.pop());
     const right = got.at(-1) === got.length;
-    return { label: "빼기", html: draw(), text: !right ? (left ? "꺼내는 스택에 값이 남아 있는데 그 위에 옮겨 담아서, 나중에 넣은 값이 먼저 나왔습니다." : "앞에서 순서가 섞여 늦게 나왔습니다.")
+    return { label: "빼기", html: draw(), text: !right ? (move ? "꺼내는 스택에 값이 남아 있는데 그 위에 옮겨 담아서, 나중에 넣은 값이 먼저 나왔습니다." : "앞에서 순서가 섞여 늦게 나왔습니다.")
       : move ? "꺼내는 스택이 비어 있어 모두 옮겼습니다. 옮기면서 순서가 뒤집혀 먼저 넣은 값이 맨 위로 왔습니다." : "꺼내는 스택에 남은 값이 있어 옮기지 않고 바로 뺐습니다." };
   })];
 }
