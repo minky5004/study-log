@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"
+      integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
+<title>캐시 메모리 · study-log</title>
+<link rel="stylesheet" href="../page.css">
+<style>
+/* 메모리와 캐시를 같은 8열로 놓아, 같은 열이면 같은 자리라는 것이 눈에 보이게 한다 */
+.eight{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%;max-width:520px}
+.eight .cell{min-width:0;padding:3px 0;font-size:14px}
+.four{display:grid;grid-template-columns:repeat(4,52px);gap:5px}
+.tag{color:var(--orange-deep)}
+.idx{color:var(--blue-deep)}
+@media (max-width:560px){.eight button .tag,.eight button .idx{display:block;line-height:1.2}}
+</style>
+</head>
+<body>
+<main>
+  <h1><a href="/">← study-log</a></h1>
+  <div id="tabs"></div>
+  <div id="head"></div>
+  <div id="play">
+    <div id="stage"></div>
+    <div id="actions"></div>
+    <div id="caption" aria-live="polite"></div>
+  </div>
+  <div id="detail"></div>
+</main>
+<script src="../page.js"></script>
+<script src="ch-cache.js"></script>
+<script>openPage(CACHE);</script>
+</body>
+</html>

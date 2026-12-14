@@ -29,6 +29,22 @@ function choose(options, pick) {
   $("#pick button").click();
 }
 
+// 버튼을 누를 때마다 한 장면씩 넘긴다. 장면: { label 이 장면으로 넘어오는 버튼 이름, html, text }
+function play(frames) {
+  let n = 0;
+  if (!$("#scene")) stage.innerHTML = `<div id="scene"></div>`;
+  $("#actions").innerHTML = "";
+  const next = button("", () => { n++; draw(); }, true);
+  button("처음부터", () => { n = 0; draw(); });
+  function draw() {
+    $("#scene").innerHTML = frames[n].html;
+    say(frames[n].text);
+    next.disabled = !frames[n + 1];
+    next.textContent = frames[n + 1] ? frames[n + 1].label : "끝";
+  }
+  draw();
+}
+
 function openPage(tabs) {
   // 노트 안에 끼워 넣었을 때는 바깥 화면이 제목과 길 안내를 이미 갖고 있다
   if (parent !== window) {
