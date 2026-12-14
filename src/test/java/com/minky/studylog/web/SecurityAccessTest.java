@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -179,10 +181,12 @@ class SecurityAccessTest {
                 .andExpect(authenticated().withRoles("ADMIN"));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"tcp", "cache", "big-o", "number", "array-list", "cpu",
+            "stack-queue", "process-thread", "recursion", "hash-table"})
     @DisplayName("누르는 페이지는 비로그인도 열림 · 다른 사이트에서 끼워 넣는 것은 거부")
-    void interactivePageIsFramableOnlyBySameOrigin() throws Exception {
-        mockMvc.perform(get("/interactive/tcp/index.html"))
+    void interactivePageIsFramableOnlyBySameOrigin(String page) throws Exception {
+        mockMvc.perform(get("/interactive/" + page + "/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
     }
