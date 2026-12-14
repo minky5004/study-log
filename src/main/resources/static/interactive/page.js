@@ -4,6 +4,20 @@ const $ = (s) => document.querySelector(s);
 const stage = $("#stage");
 const say = (t) => ($("#caption").textContent = t);
 
+// 값 한 칸 · 칸 줄 · 이름 붙은 상자 · 상자 줄 · 점수
+const cell = (v, cls = "", small = "") => `<span class="cell ${cls}">${v}${small === "" ? "" : `<small>${small}</small>`}</span>`;
+const cells = (list) => `<div class="cells">${list.join("")}</div>`;
+const group = (label, html) => `<div class="group"><span class="label">${label}</span>${html}</div>`;
+const groups = (list) => `<div class="groups">${list.join("")}</div>`;
+const score = (html) => `<div class="score">${html}</div>`;
+// 받침에 맞는 조사를 붙인다. 숫자는 읽는 소리로 가른다: josa(3, "을", "를") → 3을
+const josa = (word, closed, open) => {
+  const c = String(word).at(-1);
+  return word + ((/\d/.test(c) ? "013678".includes(c) : (c.charCodeAt(0) - 0xac00) % 28 > 0) ? closed : open);
+};
+// 코드 몇 줄. 지금 실행하는 줄(now)을 파랗게 칠한다
+const code = (lines, now) => `<div class="code">${lines.map((x, i) => `<div class="${[now].flat().includes(i) ? "on" : ""}">${x}</div>`).join("")}</div>`;
+
 function button(label, fn, main = false) {
   const b = document.createElement("button");
   b.textContent = label;

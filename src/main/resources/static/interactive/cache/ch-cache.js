@@ -175,16 +175,6 @@ function coreFrames(far) {
   return frames;
 }
 
-// 7. 면접 질문
-const QUIZ = [
-  ["캐시 메모리가 무엇이고 왜 필요한가요?", "CPU와 램의 속도 차이를 줄이려고 둘 사이에 두는 작고 빠른 메모리입니다. 곧 다시 쓸 것 같은 데이터의 복사본을 담아 두어, 느린 램까지 가는 횟수를 줄입니다."],
-  ["캐시는 곧 쓸 데이터를 어떻게 맞히나요?", "참조 지역성에 기댑니다. 방금 쓴 것을 곧 다시 쓰는 시간 지역성, 방금 쓴 것의 옆을 곧 쓰는 공간 지역성이 있습니다. 공간 지역성을 살리려고 값 하나가 아니라 덩어리째 가져옵니다."],
-  ["캐시 미스의 종류를 설명해 주세요.", "처음 읽어서 나는 cold miss, 자리가 겹쳐서 나는 conflict miss, 공간이 모자라서 나는 capacity miss가 있습니다."],
-  ["Direct mapped와 set associative는 무엇이 다른가요?", "Direct mapped는 주소마다 들어갈 칸이 하나로 정해져 있어 빠르고 단순하지만 겹치면 서로 밀어냅니다. Set associative는 정해진 자리 안에 칸을 여러 개 두어 충돌을 줄이는 대신, 찾을 때 여러 칸을 비교합니다."],
-  ["둘 다 O(n)인데 배열 순회가 연결 리스트보다 빠른 이유는요?", "배열은 값이 붙어 있어 덩어리 하나를 가져오면 다음 값까지 들어옵니다. 연결 리스트는 노드가 흩어져 있어 다음 노드로 갈 때마다 미스가 나기 쉽습니다. Big-O는 횟수만 세고 메모리를 읽는 시간 차이는 보지 않습니다."],
-  ["거짓 공유(false sharing)가 무엇인가요?", "서로 다른 변수를 쓰는 두 코어가, 그 변수들이 우연히 같은 덩어리에 있어 서로의 복사본을 계속 못 쓰게 만드는 현상입니다. 변수 사이를 덩어리 크기만큼 벌리면 사라집니다."],
-];
-
 const CACHE = [
 { name: "왜 필요할까",
   head: "자주 쓰는 것은 가까이에 둔다",
@@ -257,19 +247,4 @@ const CACHE = [
     ["직접 재 보았습니다", `<p>8바이트 정수 배열에서 두 스레드가 각자 자기 칸을 1억 번씩 늘리게 했습니다.</p><table><tr><th>상황</th><th>걸린 시간</th></tr><tr><td>혼자 [0]만</td><td>약 78ms</td></tr><tr><td>둘이 [0]과 [1] (같은 덩어리)</td><td>약 280ms</td></tr><tr><td>둘이 [0]과 [8] (다른 덩어리)</td><td>약 80ms</td></tr></table><p>8칸 떨어지면 8 × 8바이트 = 64바이트라 다른 덩어리가 됩니다. 일을 나눴더니 오히려 3.6배 느려진 것이 거짓 공유입니다.</p>`],
   ],
   sum: "코어끼리는 덩어리 단위로 서로의 복사본을 무효로 만든다. 값이 달라도 덩어리가 같으면 방해한다" },
-
-{ name: "면접 질문",
-  head: "보지 않고 답해 보기",
-  sub: "질문을 읽고 먼저 소리 내어 답해 본 뒤에 답을 열어 보세요.",
-  show() {
-    play(QUIZ.flatMap(([q, a], i) => [
-      { label: "다음 질문", html: `<span class="label">${i + 1} / ${QUIZ.length}</span><b style="font-size:20px;color:var(--ink)">${q}</b>`, text: "" },
-      { label: "답 보기", html: `<span class="label">${i + 1} / ${QUIZ.length}</span><b style="font-size:20px;color:var(--ink)">${q}</b>`, text: a },
-    ]));
-  },
-  items: [
-    ["이 순서로 이야기하면 됩니다", `<ol><li><b>왜</b> — CPU와 램의 속도 차이</li><li><b>어떻게 맞히나</b> — 시간 지역성과 공간 지역성, 덩어리째 가져오기</li><li><b>어디에 넣나</b> — Direct, Set Associative, Fully Associative</li><li><b>왜 놓치나</b> — cold, conflict, capacity</li><li><b>코드에서는</b> — 붙어 있는 데이터를 차례로 읽기</li></ol>`],
-    ["참고한 자료", `<ul><li><a target="_blank" rel="noopener" href="https://github.com/gyoogle/tech-interview-for-developer">gyoogle/tech-interview-for-developer</a> — 「캐시 메모리」 글을 뼈대로 삼아 새로 쓰고, L1이 나뉘는 이유와 L3의 위치를 고쳤습니다 (MIT License, Copyright (c) 2020 Gyuseok Kim)</li><li><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/CPU_cache">Wikipedia — CPU cache</a> — 자리 규칙과 미스의 종류</li><li><a target="_blank" rel="noopener" href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">Ulrich Drepper — What Every Programmer Should Know About Memory</a></li></ul>`],
-  ],
-  sum: "작고 빠른 메모리에 곧 쓸 것을 덩어리째 담아 두고, 정해진 자리에서 이름표로 찾는다" },
 ];

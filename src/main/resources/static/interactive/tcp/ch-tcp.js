@@ -177,8 +177,6 @@ picker2("TIME_WAIT", [["TIME_WAIT 있음 (실제)", "waitYes"], ["TIME_WAIT 없�
     ["왜 SYN_SENT 나 LAST_ACK 는 안 보일까", `<p>같은 PC 안에서 주고받아 순식간에 지나갑니다. netstat 은 그 순간의 사진이라, 잠깐 머무는 상태는 거의 찍히지 않습니다.</p><p>반대로 <b>netstat 에 자꾸 보이는 상태</b>는 무언가를 오래 기다리고 있다는 뜻입니다.</p>`],
     ["직접 해 보려면", `<p>서버를 하나 켜 두고(예: 8080 포트의 Spring Boot) 브라우저로 접속한 뒤 확인합니다.</p><pre>netstat -ano | findstr :8080      (Windows)
 ss -tan | grep 8080               (Linux)</pre><p>이름이 조금씩 다릅니다. 표준의 <code>SYN-RECEIVED</code> 를 리눅스 ss 는 <code>SYN-RECV</code>, <code>ESTABLISHED</code> 를 <code>ESTAB</code> 로 줄여 씁니다.</p>`],
-    ["면접에서 물으면 이 순서로", `<ol><li>3 way 가 무엇인지 — SYN, SYN+ACK, ACK 로 <b>서로의 시작 번호</b>를 맞춘다</li><li>왜 3번인지 — 양쪽 방향을 확인하고 <b>옛 SYN</b> 을 걸러 낸다</li><li>왜 끊기는 4번인지 — 길이 두 개이고, FIN 은 <b>프로그램이 close() 할 때</b> 나간다</li><li>TIME_WAIT 는 왜 있는지 — <b>마지막 ACK 유실</b>과 <b>옛 패킷</b></li><li>실무 — CLOSE_WAIT 는 누수 의심, TIME_WAIT 는 연결 재사용</li></ol>`],
-    ["참고한 자료", `<ul><li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a> — TCP 표준. 그림의 번호와 상태는 Figure 5 · 6 · 8 · 12 를 따랐습니다</li><li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc6298.html">RFC 6298</a> — 재전송 타이머</li><li><a target="_blank" rel="noopener" href="https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html">리눅스 커널 ip-sysctl 문서</a> — 재전송 횟수와 시간</li><li><a target="_blank" rel="noopener" href="https://github.com/gyoogle/tech-interview-for-developer">gyoogle/tech-interview-for-developer</a> — 주제를 고를 때 참고</li></ul>`],
   ],
   sum: "handshake 는 운영체제가 한다. 내 코드가 정하는 것은 언제 연결하고 언제 닫느냐다" },
 ];
