@@ -183,7 +183,7 @@ class SecurityAccessTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"tcp", "cache", "big-o", "number", "array-list", "cpu",
-            "stack-queue", "process-thread", "recursion", "hash-table", "cpu-scheduling", "page-replacement", "paging-segmentation", "address-space", "semaphore-mutex", "deadlock", "interrupt", "system-call"})
+            "stack-queue", "process-thread", "recursion", "hash-table", "cpu-scheduling", "page-replacement", "paging-segmentation", "address-space", "semaphore-mutex", "deadlock", "interrupt", "system-call", "ipc", "file-system"})
     @DisplayName("누르는 페이지는 비로그인도 열림 · 다른 사이트에서 끼워 넣는 것은 거부")
     void interactivePageIsFramableOnlyBySameOrigin(String page) throws Exception {
         mockMvc.perform(get("/interactive/" + page + "/index.html"))
