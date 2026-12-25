@@ -1,14 +1,3 @@
-// 트리 그림. 노드 { id, t 글자, x 0~1, d 층, cls 칸 색 } · 선 [위 id, 아래 id, 색]
-const PAINT = { "": ["--canvas", "--line-strong"], on: ["--sky", "--blue"], good: ["--mint", "--green-deep"], bad: ["--peach", "--orange"], done: ["--surface", "--line-strong"] };
-function drawTree(nodes, links) {
-  const at = (id) => nodes.find((n) => n.id === id), px = (n) => 38 + n.x * 264, py = (n) => 24 + n.d * 58;
-  const wide = (n) => Math.max(34, [...String(n.t)].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 14 : 8), 14));
-  const h = 48 + Math.max(...nodes.map((n) => n.d)) * 58;
-  return `<svg viewBox="0 0 340 ${h}" width="100%" style="max-width:460px" role="img" aria-label="트리 그림: ${nodes.map((n) => n.t).join(", ")}">
-    ${links.map(([a, b, cls = ""]) => `<line x1="${px(at(a))}" y1="${py(at(a))}" x2="${px(at(b))}" y2="${py(at(b))}" style="stroke:var(${PAINT[cls][1]});stroke-width:${cls ? 3 : 1.5}"/>`).join("")}
-    ${nodes.map((n) => `<rect x="${px(n) - wide(n) / 2}" y="${py(n) - 17}" width="${wide(n)}" height="34" rx="17" style="fill:var(${PAINT[n.cls || ""][0]});stroke:var(${PAINT[n.cls || ""][1]});stroke-width:1.5"/><text x="${px(n)}" y="${py(n) + 5}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--ink)">${n.t}</text>`).join("")}</svg>`;
-}
-
 // 1. 간선을 하나씩 더하며 덩어리와 고리를 센다
 const SPOTS = { A: [0.5, 0], B: [0.2, 1], C: [0.8, 1], D: [0, 2], E: [0.4, 2] };
 const EDGES = { tree: ["AB", "AC", "BD", "BE"], more: ["AB", "AC", "BD", "BE", "DE"], less: ["AB", "AC", "BD"], four: ["AB", "AC", "BC", "BD"] };
@@ -47,7 +36,6 @@ function layout(root) {
 }
 const PLACED = layout(FOLDER);
 const folderView = (color = {}, name = {}) => drawTree(PLACED.map((n) => ({ ...n, t: name[n.id] ?? n.t, cls: color[n.id] || "" })), PLACED.flatMap((n) => n.kids.map((k) => [n.t, k.t])));
-const paint = (ids, cls) => Object.fromEntries(ids.map((i) => [i, cls]));
 function nameFrames(key) {
   const me = PLACED.find((n) => n.t === key), kids = me.kids.map((k) => k.t), up = me.up.at(-1), down = longest(me), sub = list(me).map((n) => n.t);
   return [{ html: folderView({ [key]: "on" }), text: `${josa(key, "을", "를")} 기준으로 이름을 붙여 보겠습니다.` },
