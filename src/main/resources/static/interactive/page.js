@@ -18,6 +18,19 @@ const josa = (word, closed, open) => {
 // 코드 몇 줄. 지금 실행하는 줄(now)을 파랗게 칠한다
 const code = (lines, now) => `<div class="code">${lines.map((x, i) => `<div class="${[now].flat().includes(i) ? "on" : ""}">${x}</div>`).join("")}</div>`;
 
+// 트리 그림. 노드 { id, t 글자, x 0~1, d 층, cls 칸 색 } · 선 [위 id, 아래 id, 색]
+const PAINT = { "": ["--canvas", "--line-strong"], on: ["--sky", "--blue"], good: ["--mint", "--green-deep"], bad: ["--peach", "--orange"], done: ["--surface", "--line-strong"] };
+function drawTree(nodes, links) {
+  const at = (id) => nodes.find((n) => n.id === id), px = (n) => 38 + n.x * 264, py = (n) => 24 + n.d * 58;
+  const wide = (n) => Math.max(34, [...String(n.t)].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 14 : 8), 14));
+  const h = 48 + Math.max(...nodes.map((n) => n.d)) * 58;
+  return `<svg viewBox="0 0 340 ${h}" width="100%" style="max-width:460px" role="img" aria-label="트리 그림: ${nodes.map((n) => n.t).join(", ")}">
+    ${links.map(([a, b, cls = ""]) => `<line x1="${px(at(a))}" y1="${py(at(a))}" x2="${px(at(b))}" y2="${py(at(b))}" style="stroke:var(${PAINT[cls][1]});stroke-width:${cls ? 3 : 1.5}"/>`).join("")}
+    ${nodes.map((n) => `<rect x="${px(n) - wide(n) / 2}" y="${py(n) - 17}" width="${wide(n)}" height="34" rx="17" style="fill:var(${PAINT[n.cls || ""][0]});stroke:var(${PAINT[n.cls || ""][1]});stroke-width:1.5"/><text x="${px(n)}" y="${py(n) + 5}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--ink)">${n.t}</text>`).join("")}</svg>`;
+}
+// 여러 노드에 같은 색: paint(["A", "B"], "done") → { A: "done", B: "done" }
+const paint = (ids, cls) => Object.fromEntries(ids.map((i) => [i, cls]));
+
 function button(label, fn, main = false) {
   const b = document.createElement("button");
   b.textContent = label;
