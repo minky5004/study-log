@@ -1,1 +1,10 @@
+// Render 빌드 서버의 요청을 Maven Central 이 429 로 거절해 배포가 멈춘 적이 있다 — 구글이 운영하는
+// 같은 내용의 미러를 먼저 본다. 플러그인 포털도 라이브러리는 Maven Central 로 넘기므로 여기에도 필요하다
+pluginManagement {
+	repositories {
+		maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+		gradlePluginPortal()
+	}
+}
+
 rootProject.name = 'study-log'
