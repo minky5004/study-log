@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * 차트가 읽는 JSON. 화면(Task 13)과 나누는 것은 집계 결과를 브라우저 없이 검증할 수 있게 하기
+ * 차트가 읽는 JSON. 통계 화면과 나누는 것은 집계 결과를 브라우저 없이 검증할 수 있게 하기
  * 위해서다 — 눈금이 이상할 때 차트 코드와 집계 중 어느 쪽인지 여기서 먼저 가른다.
  *
  * <p>기본 범위를 서버가 정한다. 화면이 정하면 같은 "최근 1년" 이 화면마다 하루씩 어긋난다.
